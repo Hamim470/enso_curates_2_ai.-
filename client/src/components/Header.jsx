@@ -106,26 +106,12 @@ export default function Header() {
                 key={item.id}
                 href={item.href}
                 aria-current={isActiveRoute(pathname, item.href) ? "page" : undefined}
-                className={`whitespace-nowrap shrink-0 transition-colors hover:text-[var(--color-ink)] ${
-                  isActiveRoute(pathname, item.href) ? "font-medium text-[var(--color-accent)]" : ""
-                }`}
+                className={`whitespace-nowrap shrink-0 transition-colors hover:text-[var(--color-ink)] ${isActiveRoute(pathname, item.href) ? "font-medium text-[var(--color-accent)]" : ""
+                  }`}
               >
                 {getLabel(item, lang)}
               </Link>
             ))}
-
-            <Link
-              href="/cart"
-              aria-current={isActiveRoute(pathname, "/cart") ? "page" : undefined}
-              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[var(--color-ink)] ${
-                isActiveRoute(pathname, "/cart") ? "font-medium text-[var(--color-accent)]" : ""
-              }`}
-            >
-              {lang === "bn" ? "ব্যাগ" : "Bag"}
-              {hydrated && itemCount > 0 ? (
-                <span className="ml-1 font-mono text-xs tabular-nums">({itemCount})</span>
-              ) : null}
-            </Link>
 
             <button
               type="button"
@@ -135,6 +121,19 @@ export default function Header() {
             >
               {lang === "en" ? "বাংলা" : "English"}
             </button>
+
+            <Link
+              href="/cart"
+              aria-current={isActiveRoute(pathname, "/cart") ? "page" : undefined}
+              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[var(--color-ink)] ${isActiveRoute(pathname, "/cart") ? "font-medium text-[var(--color-accent)]" : ""
+                }`}
+            >
+              {lang === "bn" ? "ব্যাগ" : "Bag"}
+              {hydrated && itemCount > 0 ? (
+                <span className="ml-1 font-mono text-xs tabular-nums">({itemCount})</span>
+              ) : null}
+            </Link>
+            
           </div>
         </div>
       </div>
@@ -157,11 +156,10 @@ export default function Header() {
                       <Link
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        className={`relative py-3 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                          active
-                            ? "text-[var(--color-accent)] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-[var(--color-accent)]"
-                            : "text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
-                        }`}
+                        className={`relative py-3 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${active
+                          ? "text-[var(--color-accent)] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-[var(--color-accent)]"
+                          : "text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
+                          }`}
                       >
                         {getLabel(item, lang)}
                       </Link>
@@ -178,9 +176,8 @@ export default function Header() {
                           viewBox="0 0 16 16"
                           fill="none"
                           aria-hidden="true"
-                          className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                            dropdownOpen ? "rotate-180" : ""
-                          }`}
+                          className={`h-3.5 w-3.5 transition-transform duration-150 ${dropdownOpen ? "rotate-180" : ""
+                            }`}
                         >
                           <path
                             d="M4 6l4 4 4-4"
@@ -207,11 +204,10 @@ export default function Header() {
                               href={subItem.href}
                               role="menuitem"
                               aria-current={subActive ? "page" : undefined}
-                              className={`block rounded-lg px-3 py-2.5 transition-colors ${
-                                subActive
-                                  ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
-                                  : "text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
-                              }`}
+                              className={`block rounded-lg px-3 py-2.5 transition-colors ${subActive
+                                ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
+                                : "text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
+                                }`}
                             >
                               <div className="text-sm font-medium">
                                 {getLabel(subItem, lang)}
@@ -235,11 +231,10 @@ export default function Header() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative block py-3 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                      active
-                        ? "text-[var(--color-accent)] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-[var(--color-accent)]"
-                        : "text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
-                    }`}
+                    className={`relative block py-3 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${active
+                      ? "text-[var(--color-accent)] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-[var(--color-accent)]"
+                      : "text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]"
+                      }`}
                   >
                     {getLabel(item, lang)}
                   </Link>
@@ -259,16 +254,6 @@ export default function Header() {
           </Link>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/cart"
-              aria-label={`Shopping bag${hydrated && itemCount > 0 ? `, ${itemCount} items` : ""}`}
-              className="inline-flex h-11 items-center rounded-md border border-[var(--color-border)] px-2.5 text-xs font-medium text-[var(--color-ink)] whitespace-nowrap"
-            >
-              {lang === "bn" ? "ব্যাগ" : "Bag"}
-              {hydrated && itemCount > 0 ? (
-                <span className="ml-1 font-mono tabular-nums">({itemCount})</span>
-              ) : null}
-            </Link>
 
             <button
               type="button"
@@ -297,6 +282,18 @@ export default function Header() {
                 />
               </svg>
             </button>
+
+            <Link
+              href="/cart"
+              aria-label={`Shopping bag${hydrated && itemCount > 0 ? `, ${itemCount} items` : ""}`}
+              className="inline-flex h-11 items-center rounded-md border border-[var(--color-border)] px-2.5 text-xs font-medium text-[var(--color-ink)] whitespace-nowrap"
+            >
+              {lang === "bn" ? "ব্যাগ" : "Bag"}
+              {hydrated && itemCount > 0 ? (
+                <span className="ml-1 font-mono tabular-nums">({itemCount})</span>
+              ) : null}
+            </Link>
+
           </div>
         </div>
       </header>
@@ -355,11 +352,10 @@ export default function Header() {
                           <Link
                             href={item.href}
                             aria-current={active ? "page" : undefined}
-                            className={`flex h-11 flex-1 items-center rounded-md px-3 text-[15px] font-medium ${
-                              active
-                                ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
-                                : "text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
-                            }`}
+                            className={`flex h-11 flex-1 items-center rounded-md px-3 text-[15px] font-medium ${active
+                              ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
+                              : "text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
+                              }`}
                           >
                             {getLabel(item, lang)}
                           </Link>
@@ -374,9 +370,8 @@ export default function Header() {
                               viewBox="0 0 16 16"
                               fill="none"
                               aria-hidden="true"
-                              className={`h-4 w-4 transition-transform duration-150 ${
-                                mobileProductsOpen ? "rotate-180" : ""
-                              }`}
+                              className={`h-4 w-4 transition-transform duration-150 ${mobileProductsOpen ? "rotate-180" : ""
+                                }`}
                             >
                               <path
                                 d="M4 6l4 4 4-4"
@@ -398,11 +393,10 @@ export default function Header() {
                                   <Link
                                     href={subItem.href}
                                     aria-current={subActive ? "page" : undefined}
-                                    className={`flex h-10 items-center rounded-md px-3 text-sm ${
-                                      subActive
-                                        ? "bg-[var(--color-accent-soft)] font-medium text-[var(--color-accent)]"
-                                        : "text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)]"
-                                    }`}
+                                    className={`flex h-10 items-center rounded-md px-3 text-sm ${subActive
+                                      ? "bg-[var(--color-accent-soft)] font-medium text-[var(--color-accent)]"
+                                      : "text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)]"
+                                      }`}
                                   >
                                     {getLabel(subItem, lang)}
                                   </Link>
@@ -420,11 +414,10 @@ export default function Header() {
                       <Link
                         href={item.href}
                         aria-current={active ? "page" : undefined}
-                        className={`flex h-11 items-center rounded-md px-3 text-[15px] font-medium ${
-                          active
-                            ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
-                            : "text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
-                        }`}
+                        className={`flex h-11 items-center rounded-md px-3 text-[15px] font-medium ${active
+                          ? "bg-[var(--color-accent-soft)] text-[var(--color-accent)]"
+                          : "text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
+                          }`}
                       >
                         {getLabel(item, lang)}
                       </Link>
@@ -445,11 +438,10 @@ export default function Header() {
                         <Link
                           href={item.href}
                           aria-current={active ? "page" : undefined}
-                          className={`flex h-10 items-center rounded-md px-3 text-sm ${
-                            active
-                              ? "bg-[var(--color-accent-soft)] font-medium text-[var(--color-accent)]"
-                              : "text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)]"
-                          }`}
+                          className={`flex h-10 items-center rounded-md px-3 text-sm ${active
+                            ? "bg-[var(--color-accent-soft)] font-medium text-[var(--color-accent)]"
+                            : "text-[var(--color-ink-secondary)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)]"
+                            }`}
                         >
                           {getLabel(item, lang)}
                         </Link>
