@@ -39,6 +39,7 @@ export default function Header() {
   useEffect(() => {
     setDropdownOpen(false);
     setMobileMenuOpen(false);
+    setMobileProductsOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -95,7 +96,7 @@ export default function Header() {
         <div className="mx-auto flex h-11 max-w-7xl items-center justify-between gap-8 px-8">
           <Link
             href="/"
-            className="border-2 border-red-400 font-display text-lg font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0"
+            className="font-display text-lg font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0"
           >
             Enso Curates
           </Link>
@@ -133,7 +134,6 @@ export default function Header() {
                 <span className="ml-1 font-mono text-xs tabular-nums">({itemCount})</span>
               ) : null}
             </Link>
-            
           </div>
         </div>
       </div>
@@ -248,13 +248,12 @@ export default function Header() {
         <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:hidden">
           <Link
             href="/"
-            className="border-2 border-red-400 font-display text-lg font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0"
+            className="font-display text-lg font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0"
           >
             Enso Curates
           </Link>
 
           <div className="flex items-center gap-2 shrink-0">
-
             <button
               type="button"
               onClick={toggleLang}
@@ -263,6 +262,17 @@ export default function Header() {
             >
               {lang === "en" ? "বাং" : "EN"}
             </button>
+
+            <Link
+              href="/cart"
+              aria-label={`Shopping bag${hydrated && itemCount > 0 ? `, ${itemCount} items` : ""}`}
+              className="inline-flex h-11 items-center rounded-md border border-[var(--color-border)] px-2.5 text-xs font-medium text-[var(--color-ink)] whitespace-nowrap"
+            >
+              {lang === "bn" ? "ব্যাগ" : "Bag"}
+              {hydrated && itemCount > 0 ? (
+                <span className="ml-1 font-mono tabular-nums">({itemCount})</span>
+              ) : null}
+            </Link>
 
             <button
               ref={menuButtonRef}
@@ -282,18 +292,6 @@ export default function Header() {
                 />
               </svg>
             </button>
-
-            <Link
-              href="/cart"
-              aria-label={`Shopping bag${hydrated && itemCount > 0 ? `, ${itemCount} items` : ""}`}
-              className="inline-flex h-11 items-center rounded-md border border-[var(--color-border)] px-2.5 text-xs font-medium text-[var(--color-ink)] whitespace-nowrap"
-            >
-              {lang === "bn" ? "ব্যাগ" : "Bag"}
-              {hydrated && itemCount > 0 ? (
-                <span className="ml-1 font-mono tabular-nums">({itemCount})</span>
-              ) : null}
-            </Link>
-
           </div>
         </div>
       </header>
