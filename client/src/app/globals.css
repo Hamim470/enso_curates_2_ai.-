@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --color-canvas: #ffffff;
+  --color-surface-subtle: #f5f7f6;
+  --color-surface-elevated: #ffffff;
+  --color-surface-muted: #ebeeed;
+  --color-border: #dde2e0;
+  --color-border-strong: #bac3c0;
+
+  --color-ink: #16201f;
+  --color-ink-secondary: #4a5654;
+  --color-ink-muted: #63706e;
+
+  --color-accent: #1e4d45;
+  --color-accent-hover: #153933;
+  --color-accent-soft: #eaf1ef;
+
+  --color-success: #1b5e42;
+  --color-success-bg: #edf6f2;
+  --color-success-border: #b8dbc9;
+  --color-warning: #80520b;
+  --color-warning-bg: #fdf6e9;
+  --color-warning-border: #ebd3a3;
+  --color-error: #a12626;
+  --color-error-bg: #fceeee;
+  --color-error-border: #e8b8b8;
+  --color-info: #1e4d6b;
+  --color-info-bg: #eef4f8;
+  --color-info-border: #bdd3e2;
+  --color-internal: #4a3f6b;
+  --color-internal-bg: #f4f2f8;
+  --color-internal-border: #d2cbe3;
+
+  --shadow-dropdown: 0 10px 30px -10px rgba(22, 32, 31, 0.14), 0 1px 2px rgba(22, 32, 31, 0.06);
+  --shadow-card-hover: 0 8px 24px -12px rgba(22, 32, 31, 0.12);
+}
+
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-ink: var(--color-ink);
+  --color-ink-secondary: var(--color-ink-secondary);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-soft: var(--color-accent-soft);
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta-sans), var(--font-hind-siliguri), system-ui, sans-serif;
+  --font-bn: var(--font-hind-siliguri), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-padding-top: 72px;
+}
+
+body {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+html[lang="bn"] body {
+  font-family: var(--font-bn);
+  line-height: 1.7;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

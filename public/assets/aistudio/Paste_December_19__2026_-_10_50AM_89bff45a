@@ -1,0 +1,454 @@
+# Enso Curates â€” Product Requirements Document
+
+**Status:** Draft  
+**Version:** 1.0  
+**Product name:** Enso Curates
+
+## 1. Product overview
+
+Enso Curates is a responsive e-commerce and family-content platform for discovering infant, baby, and childrenâ€™s products. It combines product shopping with parenting resources, product videos, genuine customer reviews, and support workflows for complaints and returns/refunds.
+
+The product uses a premium, simple storefront with a sticky horizontal top navigation, customer-facing shopping and content experiences, and protected staff tools. Development proceeds in vertical feature slices: frontend first, the corresponding backend second, integration third, then integrated testing and fixes before moving to the next feature.
+
+## 2. Goals, success outcomes, and non-goals
+
+### Goals and success outcomes
+
+- Customers can discover products using collections, categories, search, filters, and sorting.
+- Parents can find clearly organized educational and product-buying content.
+- Customers can view and submit reviews; only genuine published reviews appear, and verified-purchase status is shown only when supported by order data.
+- Customers can submit complaints and return/exchange/refund requests, receive a reference, and securely check status.
+- Authorized staff can manage products, content, reviews, complaints, and return requests through protected workflows.
+- Each feature is complete only after its frontend is connected to its backend and the integrated flow passes its acceptance checks.
+
+Product success metrics and target values are not yet supplied. Candidate measures include product discovery engagement, successful request submissions, case resolution time, and review moderation time. The owner must approve metric definitions and targets before launch.
+
+## 3. Users and roles
+
+| Role | Needs |
+|---|---|
+| Guest shopper | Browse products and content, search/filter collections, read reviews, and find support information. |
+| Customer | Authenticated account plus ownership checks for own orders/cases/attachments; submit reviews only for delivered orders. Guest case tracking may use the approved Email OTP path. |
+| Administrator | Full management through `requireRole('admin')`: products, editorial content, review moderation/expert credentials, complaint/return cases and attachments, final refund/exchange approvals, and role changes. |
+
+Release 1 does not create separate staff roles. If `support_agent` is added later, it may investigate, assign, and update case status/priority, but cannot approve refunds/exchanges or change roles.
+
+Administrative permissions must be enforced by the server/API, not only by hiding controls in the UI. A user must not access another customerâ€™s private request or personal data.
+
+## 4. Information architecture and navigation
+
+### 4.1 Primary navigation
+
+The desktop top-level navigation must remain in this exact order and wording:
+
+1. Home
+2. Products
+3. Offers/Discount
+4. Trending
+5. Infant
+6. Baby
+7. Boys
+8. Girls
+9. Special Child
+10. Videos
+11. About Us.
+12. Contact
+
+The navbar is horizontal, sticky at the top while scrolling, responsive, and never a permanent side navigation. Dropdowns may group destinations without changing the top-level sequence. On mobile, use a hamburger menu with keyboard-accessible open/close behavior, visible focus, and current-page indication.
+
+Products may expose Shop All, New Arrivals, Best Sellers, Bags & Accessories, and Lifestyle. Parents, Reviews, Complaints, and Returns & Refunds must be easy to find through secondary navigation, footer links, or relevant dropdowns while preserving the required top-level order. Every visible link must lead to a working page or a clear empty/unavailable state.
+
+### 4.2 Required pages
+
+- Home.
+- Products landing; Shop All; New Arrivals; Best Sellers; Bags & Accessories; Lifestyle; Offers/Discount; Trending.
+- Infant, Baby, Boys, Girls, and Special Child collections.
+- Product detail pages.
+- Parents hub and article detail pages.
+- Videos gallery and video detail pages.
+- Customer Reviews and review submission.
+- Complaints submission and secure status lookup.
+- Returns & Refunds policy, request submission, and secure status lookup.
+- About Us and Contact.
+- Protected Admin Dashboard and staff workflows.
+
+## 5. Functional requirements
+
+### 5.1 Storefront shell and navigation
+
+- The site must render a consistent global header, footer, and page shell.
+- The primary menu must match the exact order and labels in Section 4.1.
+- The header must stay at the top while scrolling without obscuring focused content or page anchors.
+- Dropdowns and mobile navigation must work with keyboard and pointer/touch input.
+- Every destination must have a working route and applicable loading, empty/unavailable, and error behavior.
+
+### 5.2 Product catalog and discovery
+
+- The Products landing page must present main collections and categories.
+- Shop All must provide text search, category selection, approved filters, sorting, and pagination or equivalent progressive loading.
+- Search/filter state should be reflected in a shareable URL where practical and remain understandable on browser back/forward navigation.
+- New Arrivals must be based on product publication/availability dates.
+- Best Sellers must be derived only from qualifying internal MongoDB order data. COD records require verified delivery; SSLCommerz records require server-validated IPN transactions. Exclude demo/sample fixtures and cancelled, returned, or refunded orders; rank by net item quantity for `Paid` or `Delivered` orders. If no real qualifying sales exist, label the collection curated and do not claim measured sales ranking.
+- Collection pages must support Offers/Discount, Trending, Infant, Baby, Boys, Girls, Special Child, Bags & Accessories, and Lifestyle.
+- Product details must show available name, images, description, price/currency, availability, category/collection, and related reviews/videos when records exist.
+- Catalog journeys must show loading, no-results/empty, API-error, unavailable-product, and not-found states.
+
+### 5.3 Parents and educational content
+
+- The Parents hub must provide Parenting Tips, Newborn Care Guides, Baby Care Information, Child Development, Kidsâ€™ Learning & Activities, Parenting Articles, and Baby Product Buying Guides.
+- Article pages must show title, summary/body, author/editor where supplied, publication/update dates, topic, imagery, and related content/products where configured.
+- Content discovery must support topic browsing and text search or filtering.
+- Display â€œExpert-reviewedâ€ only when reviewer credentials and an editorial review record exist.
+- Draft/unpublished content must not be publicly listed or returned by public APIs.
+- Content pages must provide loading, empty, error, and not-found states.
+
+### 5.4 Video gallery
+
+- The gallery must support product demonstrations, baby/kids product reviews, usage tutorials, new-product showcases, parenting/baby-care videos, and short-form vertical videos.
+- Release 1 supports YouTube embeds only; customer/admin video uploads are not supported.
+- Video detail pages must display title, description, thumbnail/player, category, and related products when configured.
+- YouTube embedding must use an approved safe, consent-aware approach, with a fallback link/thumbnail if unavailable or failed.
+- Unpublished videos must not be publicly listed or retrievable as published content.
+- Gallery/detail pages must provide loading, empty, error, and unavailable-embed states.
+
+### 5.5 Customer reviews
+
+- Reviews and product pages must display approved product ratings and written feedback, with filtering and sorting.
+- Customers may submit a product rating, written feedback, and up to 3 JPG, PNG, or WebP review photos; each file is limited to 3 MB and each submission to 15 MB total. Review video uploads are not supported.
+- Review submission requires a Better Auth account session plus a matching delivered order in the database containing the reviewed product; anonymous or guest submissions are not allowed. The server derives verified-purchase status and rejects client-supplied claims.
+- New reviews remain pending moderation until approved; pending/rejected reviews must not appear publicly.
+- Show “Verified purchase” only when the authenticated `userId` and `productId` match a non-demo MongoDB order in `Paid` or `Delivered` status; cancelled/refunded orders do not qualify. Client-submitted claims cannot establish verification.
+- Do not present fabricated reviews as genuine. Development fixtures must be clearly non-production.
+- Review flows must include validation, loading, success, duplicate/abuse handling, and error states.
+
+### 5.6 Complaints and secure status tracking
+
+- The complaint form must accept customer name, phone, optional email, order ID, complaint category, details, and up to 3 optional JPG, PNG, WebP, or PDF attachments.
+- Each complaint file is limited to 5 MB and the total attachment payload per submission to 15 MB. Validate real file type, size, count, and request content on the server.
+- On successful submission, persist the complaint and return a unique, non-guessable reference; display confirmation and the reference.
+- Customers must verify identity before accessing case details. Signed-in customers use a Better Auth session matched to the case owner; guest-order cases use a 6-digit Brevo email OTP sent to the case email. A reference alone must never reveal private case details.
+- Use Nodemailer with Brevo free SMTP (3,000 emails/day) for email OTP and complaint confirmations/updates when an email is available. Sender name: Enso Curates. Current sender address: mdjohirulislamhamim@gmail.com. SMS is excluded unless a separate provider is selected.
+- Rate-limit email/OTP delivery per user and destination to protect the Brevo free daily sending limit.
+- OTPs must be short-lived, single-use, rate-limited, securely stored/compared, and excluded from logs. Responses must not reveal whether an email/account exists.
+- Email failure must not discard a created case or hide its on-screen reference; retry/resend behavior must be safe and rate-limited.
+- Authorized support staff must be able to find, assign/claim, categorize, prioritize, update, add internal notes, and send customer-visible responses.
+- Status changes and messages must be timestamped and attributable to an actor.
+
+### 5.7 Returns, exchanges, and refunds
+
+- The public policy page must show the owner-approved policy: requests within 7 days of `deliveredAt`; eligibility for unopened/unused items with original packaging and tags, or defective/damaged-on-arrival/wrong-item deliveries; opened-but-unused items only with complete undamaged packaging, tags, and accessories; exclusions for hygiene/personal-use, clearance/final-sale, and customer-used/damaged items except verified arrival defects or wrong-item delivery; stock-dependent exchange with refund fallback; and staff/admin approval before refund.
+- The request form must accept customer name, phone, order ID, product name, reason, product condition, up to 4 optional JPG, PNG, or WebP supporting photos, and preferred resolution (Return, Exchange, Refund).
+- Each return photo is limited to 5 MB and the total attachment payload per submission to 15 MB. Validate real file type, size, and count on the server.
+- On successful submission, persist the request and provide a unique reference and confirmation.
+- Customers must verify identity before seeing request details. Signed-in customers use a Better Auth session matched to the case owner; guest-order cases use the approved 6-digit Brevo email OTP challenge. Reference alone must not expose personal/order information.
+- Send confirmation, OTP, and case updates through Nodemailer/Brevo SMTP when an email is available. Email failure must not lose the request/reference.
+- Rate-limit email/OTP delivery so a customer cannot exhaust the daily sending allowance.
+- Rate-limit email/OTP delivery so a customer cannot exhaust the daily sending allowance.
+- Authorized staff must review requests, update status, record decisions/internal notes, and communicate with customers.
+- Distinguish a refund decision/status from executing a money transfer. Gateway refund execution is out of scope until provider and requirements are selected.
+- Customer-facing eligibility copy and server-side rules must use the same approved policy configuration.
+
+### 5.8 Contact and About Us
+
+- About Us must display approved organization/brand information only.
+- Contact must display approved contact channels and business details when supplied.
+- If an inquiry form is approved, it must validate input, confirm submission, and provide loading/error states; delivery must be observable by responsible staff.
+
+### 5.9 Admin dashboard and staff workflows
+
+- The dashboard must require an authenticated staff session and server-side role authorization for every protected action/API.
+- Authorized staff must manage products, categories, collections, and navigation/page records if dynamic navigation is selected.
+- Authorized editors must create/edit, preview, publish, and unpublish articles/videos.
+- Authorized moderators must approve/reject reviews; purchase verification must rely on trusted order evidence.
+- Authorized support staff must manage complaints and return/exchange/refund cases, update statuses, and communicate with customers.
+- Admin queues must support useful search/filtering, detail views, and status history.
+- Internal notes must never appear in customer-facing responses/status views.
+- Relevant administrative changes must record actor and timestamp.
+- Admin interfaces must show loading, empty, error, success, and access-denied states.
+
+### 5.10 Email and OTP operations
+
+- Use Nodemailer as the application email transport with SMTP settings supplied through server-side environment variables.
+- Brevo is the selected SMTP provider; the account owner remains to be supplied. Sender name is Enso Curates and the provided sender address is mdjohirulislamhamim@gmail.com; verify this address in Brevo before use. Nodemailer is the application transport, not the provider.
+- Email templates must identify purpose, avoid unnecessary sensitive details, and provide the relevant reference or next action.
+- Email failure must not lose the originating request or corrupt its status.
+- SMTP login/key must exist only in server-side environment variables, never source code or Git.
+- Before launch, configure a verified domain sender address and SPF/DKIM for Brevo.
+- Rate-limit OTP and other email sending to protect the 3,000/day free limit. If email sending fails, the complaint/return request must remain saved and its reference must remain available.
+
+## 6. UX, accessibility, and visual direction
+
+- Use a simple, professional, premium visual direction consistent with Enso Curates assets where available.
+- Support mobile, tablet, and desktop; clearly organize shopping, editorial content, reviews, and support.
+- Keep the main navigation sticky and horizontal; no permanent sidebar may replace it.
+- Use semantic structure, accessible names/labels, logical headings, keyboard-operable controls, visible focus, and sufficient contrast.
+- Form errors must identify the field and corrective action; announce success/pending states accessibly.
+- Provide meaningful alt text for informative images and accessible titles/fallbacks for embedded video.
+- Respect reduced-motion preferences; animation must not block or obscure actions.
+- Important flows must include applicable loading, empty/no-results, error, success, unavailable, and not-found states.
+
+## 7. Technical direction and core data entities
+
+### Proposed stack
+
+Validate versions and deployment compatibility during repository discovery; proposals are not assumptions that software is installed or compatible.
+
+- Frontend: Next.js 16.4.2 App Router, React 19, JavaScript ES6+, Tailwind CSS/Turbopack loader; Motion (`motion/react`) or Framer Motion where appropriate.
+- Authentication: Better Auth, sessions, and server-side `requireRole` or equivalent.
+- Backend: Node.js and Express REST API, deployed independently/serverless as architecture permits.
+- Database: MongoDB with Mongoose.
+- Email: Nodemailer over Brevo free SMTP for OTP and transactional email (3,000 emails/day free-plan limit).
+- Hosting: Vercel Hobby for development/testing only; Vercel CLI for deployment operations. Public-launch hosting is not selected.
+- Free media storage: Cloudinary free plan, subject to confirmed account setup and current limits.
+- Store uploaded files in Cloudinary. MongoDB stores only each file’s URL and Cloudinary public ID.
+
+Define explicit API contracts per slice. Confirm how Better Auth sessions are validated by Express if frontend/API are separately deployed. Select safe file/media storage before accepting uploads. Keep all secrets server-side.
+
+### Core data entities (initial proposal)
+
+- **Product, Category, Collection:** catalog data, price/currency, publication/availability, relationships.
+- **Order (conditional on COD/contact-to-order):** customer order request and status. PaymentAttempt is deferred with online payments.
+- **Article, Topic, Video:** editorial/media metadata, publication state, author/reviewer, embed details, related products.
+- **Review:** rating, text/media, moderation state, purchase-verification reference/status.
+- **Complaint, ReturnRequest:** customer/order reference, category/reason, resolution, reference code, case state.
+- **Attachment:** Cloudinary URL/public ID, file metadata, usage context, and access classification; MongoDB stores no file contents. Complaint/return delivery is private/authenticated.
+- **CaseMessage, StatusHistory, AuditEvent:** message visibility, actor, timestamps, state transitions.
+- **Customer/User, StaffRole:** identity/session association and access control.
+- **OtpChallenge:** purpose, destination reference, expiry, attempt counters, single-use state, secure verifier; never plaintext OTP.
+- **NavigationItem, Page (if dynamic):** public route/display metadata.
+
+## 8. Privacy, security, and operational requirements
+
+- Enforce authentication, role authorization, and resource-level access on the server/API.
+- Validate/sanitize submitted data server-side; enforce upload allowlists, size limits, safe storage, and restricted access.
+- Store image/PDF files in Cloudinary; store only the file URL and Cloudinary public ID in MongoDB. Accept JPG, PNG, and WebP images; accept PDF only for complaints. Reject SVG, GIF, video uploads, and all other file types.
+- Enforce these upload limits server-side: product images 5 MB each/max 6; review photos 3 MB each/max 3; complaint files 5 MB each/max 3; return photos 5 MB each/max 4; no more than 15 MB total per submission. Reject images over 25 megapixels.
+- Use server-signed Cloudinary upload requests, validate real file type/size/count, and rate-limit upload endpoints. Complaint and return assets must use authenticated/private delivery, never public links. Use YouTube embeds only; no video uploads in Release 1.
+- Do not expose customer/order details, internal notes, OTP values, SMTP secrets, or unnecessary personal data in public responses or logs.
+- Protect case lookup and OTP endpoints with rate limits, expiry, single-use verification, and non-enumerating responses.
+- Store/compare OTP verifiers securely, never log codes, and expire/clear challenges after use or expiry.
+- Use secure sessions, protected secrets, HTTPS in production, and suitable CSRF/origin protections for the chosen architecture.
+- Configure SMTP securely and establish verified sender identity/domain authentication before production; monitor failures without logging secrets.
+- Enforce per-user/destination email limits so a single user cannot consume the Brevo daily allowance.
+- Keep MongoDB, SMTP, and Cloudinary usage within owner-provided free-plan limits; compress/resize uploads, cap file size, paginate, and limit queries.
+- Avoid predictable public access to cases/attachments. Reference codes alone must not grant private access.
+- Define retention, deletion, and privacy practices for accounts, cases, messages, and uploads before launch.
+- Maintain audit history for important administrative and case-status changes.
+- Monitor application/API errors and establish backup/recovery and rollback procedures for the chosen hosting design.
+- Confirm privacy, consumer, accessibility, and data-retention obligations for launch markets.
+
+## 9. Incremental delivery plan
+
+Complete each slice in order. Do not start the next until the current frontend, matching backend, integration, integrated tests, and fixes are complete. Fixtures are allowed during frontend development but must be removed from the completed user path.
+
+### Slice 1 â€” Storefront shell and navigation
+
+- **Frontend:** Build global layout, design system, sticky horizontal navigation, dropdowns, mobile hamburger, footer, and route skeletons.
+- **Backend:** Decide static versus admin-managed navigation; implement public read support only if dynamic behavior is required.
+- **Integration:** Connect route links and any dynamic navigation data.
+- **Testing:** Verify order/labels, links, keyboard/touch behavior, sticky layout, responsive states, and loading/error/unavailable pages.
+- **Fix/exit gate:** Resolve broken routes, focus/mobile issues, and layout defects before catalog work.
+
+### Slice 2 â€” Product landing and collections
+
+- **Frontend:** Build Products landing and collection templates for Offers/Discount, Trending, Infant, Baby, Boys, Girls, Special Child, Bags & Accessories, and Lifestyle.
+- **Backend:** Add Product/Category/Collection models and public published-product collection endpoints.
+- **Integration:** Replace fixtures with API data and render real empty/unavailable states.
+- **Testing:** Verify collection membership, publication/availability, errors, and responsive cards.
+- **Fix/exit gate:** Correct data/UI defects before Shop All.
+
+### Slice 3 â€” Shop All discovery
+
+- **Frontend:** Build product grid, search, category selection, approved filters, sort, pagination/load more, and URL state.
+- **Backend:** Add validated search/filter/sort/pagination with result limits.
+- **Integration:** Connect controls to API and preserve URL/navigation state.
+- **Testing:** Test query combinations, empty results, invalid parameters, pagination, and errors.
+- **Fix/exit gate:** Resolve query/state issues before product details.
+
+### Slice 4 â€” Product details
+
+- **Frontend:** Build detail page with gallery, product information, availability, and related review/video areas.
+- **Backend:** Add public product detail endpoint and publishability checks.
+- **Integration:** Connect detail routes and related data.
+- **Testing:** Test published, unavailable, unpublished, missing, image-fallback, and API-error states.
+- **Fix/exit gate:** Complete before the deferred online checkout scope; only an approved COD/contact-to-order path may follow.
+
+### Slice 5 — Cart/order path (online checkout deferred)
+
+Online checkout and payment processing are excluded from the free build. The free build may implement only owner-approved cash-on-delivery or contact-to-order behavior. Any future payment gateway requires separate approval and revised scope/budget.
+
+- **Frontend:** If COD/contact-to-order is approved, build that flow and its validation, confirmation, error, and unavailable states.
+- **Backend:** Implement only the approved no-cost order path with server validation/persistence as required. Do not add a payment provider or payment SDK.
+- **Integration:** Connect the approved order path to its real API and remove fixtures.
+- **Testing:** Test the approved flow, validation, confirmation, errors, and verify no online payment integration is present.
+- **Fix/exit gate:** Online payments stay deferred; close the approved no-cost order path before moving forward.
+
+### Slice 6 â€” Parents hub and articles
+
+- **Frontend:** Build Parents topics, article lists/details, search/filter, and reviewer attribution states.
+- **Backend:** Add Article/Topic models and published-only list/detail APIs.
+- **Integration:** Connect pages to API and related products/content.
+- **Testing:** Verify topic/search, draft privacy, not-found/error, and expert-review claims.
+- **Fix/exit gate:** Correct visibility/attribution before videos.
+
+### Slice 7 â€” Video gallery and detail
+
+- **Frontend:** Build category gallery, vertical-video layout, detail/embed player, fallback, and related-product links.
+- **Backend:** Add Video model and published-only endpoints with safe provider/embed validation.
+- **Integration:** Connect API and consent-aware YouTube behavior.
+- **Testing:** Test categories, unpublished records, embed failure, mobile layout, and related links.
+- **Fix/exit gate:** Resolve unsafe/broken embeds before reviews.
+
+### Slice 8 â€” Reviews and submission
+
+- **Frontend:** Build review views, rating summaries, filters/sorting, submission, and pending state.
+- **Backend:** Add Review model, approved-only public API, validated submission, moderation, and trusted order-match verification when data exists.
+- **Integration:** Connect display/submission; never expose pending records.
+- **Testing:** Verify moderation visibility, rating calculations, filtering, abuse/media handling, and badge evidence.
+- **Fix/exit gate:** Resolve authenticity/moderation issues before support requests.
+
+### Slice 9 â€” Complaint submission, email OTP, and tracking
+
+- **Frontend:** Build complaint form, upload states, reference confirmation, OTP request/verify/resend, and privacy-safe status view.
+- **Backend:** Add Complaint/Attachment/StatusHistory/OtpChallenge data, submission/status APIs, secure references, OTP limits, and Nodemailer SMTP messages.
+- **Integration:** Connect forms/tracking to API and SMTP; mail failure must not lose a case.
+- **Testing:** Test submission, validation, uploads, OTP expiry/reuse/limits, enumeration resistance, email success/failure, and privacy.
+- **Fix/exit gate:** Resolve security/delivery/case-visibility defects before returns.
+
+### Slice 10 â€” Returns policy, request, OTP, and tracking
+
+- **Frontend:** Publish approved policy; build request form, reference confirmation, OTP access, and status view.
+- **Backend:** Add ReturnRequest APIs and server-side rules from approved policy; send email through shared Nodemailer transport.
+- **Integration:** Connect policy/request/tracking/email to backend.
+- **Testing:** Test eligibility scenarios, attachments, OTP lifecycle, policy consistency, and mail failure.
+- **Fix/exit gate:** Correct policy/privacy issues before admin case handling.
+
+### Slice 11 â€” Contact and About Us
+
+- **Frontend:** Build pages using approved information; add inquiry form only if approved.
+- **Backend:** Add validated, rate-limited inquiry API/delivery only if required.
+- **Integration:** Connect approved contact workflow and confirmation.
+- **Testing:** Verify details and inquiry delivery/error behavior.
+- **Fix/exit gate:** Confirm contact path before release.
+
+### Slice 12 â€” Staff authentication and authorization
+
+- **Frontend:** Build staff sign-in/admin shell with denied and expired-session states.
+- **Backend:** Configure Better Auth/session integration, roles, server-side `requireRole`/equivalent, and protected APIs.
+- **Integration:** Connect UI session to API across deployment boundaries.
+- **Testing:** Verify every role and anonymous access against server endpoints, not only UI visibility.
+- **Fix/exit gate:** Resolve access-control gaps before admin workflows.
+
+### Slice 13 â€” Admin catalog and navigation
+
+- **Frontend:** Build catalog/category/collection management and navigation editing if selected.
+- **Backend:** Add authorized CRUD/publish/archive APIs, validation, and audit records.
+- **Integration:** Confirm staff changes update storefront data.
+- **Testing:** Test role restrictions, validation, publication, and audit events.
+- **Fix/exit gate:** Resolve data-management defects before content admin.
+
+### Slice 14 â€” Admin articles and videos
+
+- **Frontend:** Build editor/queue, preview, related-product controls, and draft/publish actions.
+- **Backend:** Add protected content/video CRUD and publication APIs.
+- **Integration:** Connect publishing to public pages.
+- **Testing:** Verify draft privacy, published visibility, permissions, and audit events.
+- **Fix/exit gate:** Resolve access/content issues before review moderation.
+
+### Slice 15 â€” Admin review moderation
+
+- **Frontend:** Build review queue, detail/media view, approval/rejection, and verification evidence display.
+- **Backend:** Add protected moderation APIs and auditable status changes.
+- **Integration:** Ensure moderation controls public visibility.
+- **Testing:** Verify roles, public visibility, evidence-backed verification, and audit history.
+- **Fix/exit gate:** Resolve trust issues before case management.
+
+### Slice 16 â€” Admin complaint and return management
+
+- **Frontend:** Build case queues, search/filter, assignment, details, status updates, internal notes, and customer responses.
+- **Backend:** Add protected case APIs, valid status transitions, message visibility, audit history, and Nodemailer updates.
+- **Integration:** Connect staff actions, customer views, and mail notifications.
+- **Testing:** Verify permissions, status history, message privacy, email success/failure, and auditability.
+- **Fix/exit gate:** Resolve lifecycle/privacy defects before release review.
+
+### Slice 17 â€” Release readiness
+
+- **Frontend:** Review responsive/accessibility states and customer journeys.
+- **Backend/operations:** Confirm production config/secrets, data access, storage, SMTP sender setup, monitoring, backups, and rollback plan.
+- **Integration:** Validate production-like service connections and separate sandbox from production configuration.
+- **Testing:** Run approved end-to-end smoke checks and security/privacy review against acceptance criteria.
+- **Fix/exit gate:** Release only after launch decisions are resolved, critical defects closed, and release approved.
+
+## 10. Acceptance criteria
+
+- The primary navigation matches Section 4.1 exactly, is sticky and keyboard operable, and has a usable mobile hamburger menu.
+- Required routes work and important journeys show applicable loading, empty, error, success, unavailable, and not-found states.
+- Catalog search/category/filter/sort/pagination match API behavior; Best Sellers claims reflect actual sales or are labeled curated.
+- Parents/videos show published content only and make expert-review claims only with supporting records.
+- Public reviews are approved and genuine; verified-purchase badges require trusted order evidence.
+- Complaint/return submissions persist and return unique references; status access is verified and private across customers.
+- OTPs are short-lived, single-use, rate-limited, securely stored/compared, and not logged; SMTP failures do not lose cases.
+- Authorized staff can manage included workflows; unauthorized API calls are rejected server-side.
+- Internal notes/secrets do not appear in customer views or logs.
+- Every feature slice passes integrated frontend/backend checks and fixes before the next slice begins.
+- No critical accessibility, privacy, security, or broken-navigation issue remains at release.
+
+## 11. Assumptions and decisions required
+
+These are open questions, not assumed business facts:
+
+- About Us/brand content is resolved by 0.2.7 and sourced from this PRD, with approved copy summarized in [docs/ABOUT_CONTENT.md](./docs/ABOUT_CONTENT.md).
+- Which markets and languages launch first, and what currencies/tax/shipping rules apply?
+- Which owner-approved no-cost order path is required: cash on delivery, contact-to-order, or both? Online payments remain deferred from the free build.
+- Who owns the Brevo account, and has mdjohirulislamhamim@gmail.com been verified in Brevo? Before launch, replace/use a domain email sender and configure SPF/DKIM.
+- Return/exchange/refund policy resolved by 0.2.3: see [docs/RETURN_POLICY.md](./docs/RETURN_POLICY.md).
+- Customer identity verification is resolved by 0.2.4 and 0.2.16: case tracking uses a matched Better Auth session or guest-email OTP; review submission requires session authentication plus a matching delivered order.
+- Staff role model resolved by 0.2.5: Release 1 uses `customer` and `admin`; only `admin` may perform final administration and approval actions.
+- Actual sales rankings and verified-purchase matching are resolved by 0.2.6: use non-demo MongoDB orders with verified COD delivery or server-validated SSLCommerz IPN evidence.
+- Product data and imagery sources are resolved by 0.2.8: supplier/manufacturer catalogs and owner-authorized imagery require `admin` approval; product images use the approved Cloudinary limits. Video assets and attachment retention periods remain separately governed.
+- Review moderation, expert-review credentialing, and editorial approval are resolved by 0.2.9: pre-moderated reviews require `admin` approve/reject audit actions; Expert-reviewed evidence is mandatory; and editorial/medical-health-parenting claims require `admin` approval and authoritative fact-check evidence.
+- Which case statuses, response expectations, escalation rules, and notification preferences are required?
+- What budget, deadline, team capacity, and launch success targets apply?
+- Are proposed framework versions and Vercel deployment compatible with actual runtime constraints?
+- Which no-cost hosting is approved for public launch, given Vercel Hobby is development/testing only and non-commercial?
+- Is a custom domain required, and what no-cost domain option is approved?
+- Do current free-plan limits remain sufficient for expected public-launch usage?
+
+## 12. Suggested release boundary
+
+### First release (subject to decisions and data readiness)
+
+- Responsive storefront and exact top navigation.
+- Product landing, collections, Shop All, and product detail pages backed by real catalog APIs.
+- Parents/articles and video gallery/detail using approved published content.
+- Genuine moderated reviews; purchase verification only if trusted order data is connected.
+- Complaint and return request submission, references, secure OTP status lookup, Nodemailer email, and protected staff case management.
+- Staff authentication/roles and admin tools needed for included catalog, content, review, and case workflows.
+- Approved cash-on-delivery or contact-to-order behavior only; online checkout/payment is deferred from the free build.
+
+### Later, if deferred
+
+- Online checkout, payment methods, automated gateway refunds, and deeper order/shipping/inventory integrations (deferred; requires separate approval and funding).
+- SMS notifications if a provider and operational requirements are approved.
+- Advanced analytics, recommendations, personalization, loyalty, and more locales.
+- More advanced editorial/moderation workflows and customer account history.
+
+## Five biggest risks
+
+1. **Commerce dependencies are unresolved:** order, inventory, sales-ranking, shipping, and refund data sources still need decisions; online checkout is deferred from the free build.
+2. **Customer-data/OTP security:** weak lookup or role controls could expose private order/contact information.
+3. **Email deliverability:** Nodemailer needs an SMTP provider, verified sender setup, and operational handling of failure.
+4. **Policy/content accuracy:** return rules, product data, parenting guidance, and expert claims require approved sources.
+5. **Scope uncertainty:** commerce, editorial, media, reviews, support, and admin are broad; budget, deadline, and capacity are unknown.
+
+## Five most important questions before development starts
+
+1. Which market(s), launch language(s), and currency/currencies are in scope?
+2. Which order, inventory, and shipping data sources support the free COD/contact-to-order path? Online payment remains deferred.
+3. The exact return/exchange/refund policies are resolved by 0.2.3; the customer identity-verification method remains open.
+4. Who owns/configures the Brevo account, and who will monitor delivery and configure the launch domain sender with SPF/DKIM?
+5. What are the release deadline/budget and the measurable launch-success targets?
+
+
+
+

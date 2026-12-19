@@ -1,0 +1,6 @@
+{
+  "name": "Enso Curates",
+  "description": "Responsive e-commerce and family-content platform for infant, baby, and children's products in Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
