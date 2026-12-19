@@ -95,7 +95,7 @@ export default function Header() {
         <div className="mx-auto flex h-11 max-w-7xl items-center justify-between gap-8 px-8">
           <Link
             href="/"
-            className="font-display text-lg font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0"
+            className="border-2 border-red-400 font-display text-lg font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0"
           >
             Enso Curates
           </Link>
@@ -248,7 +248,7 @@ export default function Header() {
         <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:hidden">
           <Link
             href="/"
-            className="font-display text-lg font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0"
+            className="border-2 border-red-400 font-display text-lg font-semibold tracking-tight text-[var(--color-ink)] whitespace-nowrap shrink-0"
           >
             Enso Curates
           </Link>
